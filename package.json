@@ -1,0 +1,51 @@
+{
+  "name": "doc-presenter",
+  "version": "1.0.0",
+  "description": "ドキュメント資料専用の発表者ツールアプリ",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac dir",
+    "build:dmg": "electron-builder --mac dmg"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.docpresenter.app",
+    "productName": "DocPresenter",
+    "asar": false,
+    "afterPack": "build/afterPack.js",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "samples/*.pdf",
+      "package.json",
+      "!samples/generate-samples.js"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null,
+      "extendInfo": {
+        "CFBundleDisplayName": "DocPresenter",
+        "NSScreenCaptureUsageDescription": "発表中に別のアプリウィンドウを聴衆画面へ共有するために画面収録権限を使用します。"
+      }
+    }
+  }
+}

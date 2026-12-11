@@ -1,0 +1,152 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0d12;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.audience-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.audience-layer {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.audience-layer.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ドキュメント層（スクロールバー完全非表示） */
+.pdf-scroll-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 20px;
+  scrollbar-width: none;
+}
+
+.pdf-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.pdf-pages-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 85vh;
+}
+
+.pdf-page-box {
+  position: relative;
+  background: #ffffff;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.pdf-page-canvas {
+  display: block;
+}
+
+/* 聴衆画面ではページ番号バッジを邪魔にならないよう非表示 */
+.pdf-page-number {
+  display: none;
+}
+
+/* 待機画面 */
+.standby-screen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #161b28 0%, #090b10 100%);
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 5;
+}
+
+.standby-badge {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #e2e8f0;
+}
+
+.standby-screen p {
+  font-size: 14px;
+  opacity: 0.75;
+}
+
+/* 動画層・アプリウィンドウ共有層 */
+#layer-video,
+#layer-window {
+  background: #000000;
+  align-items: center;
+  justify-content: center;
+}
+
+.audience-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000000;
+}
+
+/* Webサイト層 */
+#layer-web {
+  background: #ffffff;
+}
+
+.audience-webview {
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+/* ブラックアウト層 */
+.blackout-screen {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 40;
+}
+
+.blackout-screen.active {
+  opacity: 1;
+}
+
+/* レーザーオーバーレイ */
+.laser-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}

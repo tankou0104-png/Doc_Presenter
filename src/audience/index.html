@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocPresenter — 聴衆画面</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="audience-root" class="audience-root">
+    <!-- 1. ドキュメント表示層 -->
+    <div id="layer-doc" class="audience-layer active">
+      <div id="audience-pdf-scroll" class="pdf-scroll-container"></div>
+      <div id="standby-screen" class="standby-screen">
+        <div class="standby-badge">DocPresenter</div>
+        <p>発表者画面からPDF資料を読み込むと、ここに表示されます</p>
+      </div>
+    </div>
+
+    <!-- 2. 動画表示層 -->
+    <div id="layer-video" class="audience-layer">
+      <video id="audience-video" class="audience-video" playsinline></video>
+    </div>
+
+    <!-- 3. Webサイト表示層 -->
+    <div id="layer-web" class="audience-layer">
+      <webview id="audience-webview" class="audience-webview" allowpopups></webview>
+    </div>
+
+    <!-- 4. 別アプリウィンドウ共有表示層 -->
+    <div id="layer-window" class="audience-layer">
+      <video id="audience-window-video" class="audience-video" autoplay muted playsinline></video>
+    </div>
+
+    <!-- ブラックアウト暗転層 -->
+    <div id="blackout-screen" class="blackout-screen"></div>
+
+    <!-- レーザーポインター描画キャンバス（最前面） -->
+    <canvas id="audience-laser-canvas" class="laser-canvas"></canvas>
+  </div>
+
+  <script type="module" src="audience.js"></script>
+</body>
+</html>

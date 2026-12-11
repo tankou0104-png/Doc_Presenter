@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Build outputs (exceeds GitHub 100MB limit)
+dist/
+
+# macOS system files
+.DS_Store
+*.log

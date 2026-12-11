@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocPresenter — 発表者画面</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- トップツールバー -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">DocPresenter</span>
+      </div>
+      <div class="timer-widget" title="プレゼンタイマー">
+        <span id="timer-display" class="timer-display">00:00</span>
+        <button id="btn-timer-toggle" class="icon-btn" title="タイマー開始/一時停止">▶</button>
+        <button id="btn-timer-reset" class="icon-btn" title="タイマーリセット">↺</button>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <!-- レーザーポインター設定 -->
+      <div class="laser-toolbar">
+        <button id="btn-laser-toggle" class="tool-btn" title="レーザーポインター ON/OFF (Lキー)">
+          <span class="laser-indicator"></span>
+          レーザー <kbd>L</kbd>
+        </button>
+        <div class="segmented" title="ポインターモード">
+          <button id="btn-laser-dot" class="seg-btn active" data-mode="dot">ドット</button>
+          <button id="btn-laser-trail" class="seg-btn" data-mode="trail">軌跡</button>
+        </div>
+        <div class="color-swatches" title="レーザー色">
+          <button class="swatch active" data-color="red" style="--c:#ff2a4b" title="赤"></button>
+          <button class="swatch" data-color="green" style="--c:#00f57a" title="緑"></button>
+          <button class="swatch" data-color="blue" style="--c:#38bdf8" title="青"></button>
+          <button class="swatch" data-color="yellow" style="--c:#facc15" title="黄"></button>
+        </div>
+        <div class="segmented size-seg" title="レーザーサイズ">
+          <button class="seg-btn" data-size="sm">S</button>
+          <button class="seg-btn active" data-size="md">M</button>
+          <button class="seg-btn" data-size="lg">L</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btn-blackout" class="tool-btn" title="聴衆画面を暗転 (Bキー)">
+        暗転 <kbd>B</kbd>
+      </button>
+      <div class="display-control">
+        <select id="select-display" class="display-select" title="聴衆画面の出力先ディスプレイ（AirPlay・Sidecar等の無線拡張ディスプレイ対応）"></select>
+        <button id="btn-refresh-displays" class="icon-btn" title="ディスプレイを再検出（無線接続後に押してください）">↻</button>
+        <button id="btn-display-settings" class="icon-btn" title="macOSディスプレイ設定を開く（AirPlay / 拡張ディスプレイ設定）">⚙</button>
+        <button id="btn-audience-window" class="tool-btn" title="聴衆画面をウィンドウで開く">
+          ウィンドウ表示
+        </button>
+        <button id="btn-audience-fullscreen" class="primary-btn" title="選択したディスプレイに全画面出力">
+          <span id="live-dot" class="live-dot"></span>
+          <span id="btn-audience-label">聴衆画面を出力</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メイン2ペインエリア -->
+  <main class="workspace">
+    <!-- 左ペイン：聴衆に見せる画面（ライブ同期） -->
+    <section id="pane-audience" class="pane pane-audience">
+      <div class="pane-header">
+        <div class="pane-title-group">
+          <span id="mode-badge" class="mode-badge doc">聴衆画面：資料</span>
+          <span id="audience-doc-name" class="file-name">未選択</span>
+        </div>
+        <div class="pane-controls">
+          <button id="btn-open-audience-pdf" class="small-btn">PDFを開く</button>
+          <div id="audience-pdf-controls" class="pdf-nav">
+            <button id="btn-aud-prev" class="icon-btn" title="前のページ">▲</button>
+            <span id="aud-page-info" class="page-info">0 / 0</span>
+            <button id="btn-aud-next" class="icon-btn" title="次のページ">▼</button>
+            <span class="divider"></span>
+            <button id="btn-aud-fit-page" class="fit-btn" title="1ページ全体が画面に収まるように自動調整（ワイドモニター推奨）">全体</button>
+            <button id="btn-aud-zoom-out" class="icon-btn" title="縮小 (最小20%)">−</button>
+            <span id="aud-zoom-info" class="zoom-info" title="クリックで100%にリセット">100%</span>
+            <button id="btn-aud-zoom-in" class="icon-btn" title="拡大 (最大300%)">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ステージコンテナ（PDF / 動画 / Web + レーザーオーバーレイ） -->
+      <div id="audience-stage" class="stage-container">
+        <!-- 1. ドキュメント表示 -->
+        <div id="stage-doc" class="stage-layer active">
+          <div id="audience-pdf-scroll" class="pdf-scroll-container"></div>
+          <div id="audience-empty" class="empty-state">
+            <div class="empty-icon">📄</div>
+            <h3>聴衆に見せるPDF資料を読み込む</h3>
+            <p>PDFファイルをここにドラッグ＆ドロップ、またはボタンから選択してください</p>
+            <div class="empty-actions">
+              <button id="btn-empty-open-audience" class="primary-btn">PDFファイルを選択</button>
+              <button id="btn-load-samples" class="tool-btn hidden">サンプル資料を試す</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 動画表示 -->
+        <div id="stage-video" class="stage-layer">
+          <div class="video-stage-inner">
+            <video id="presenter-video" class="stage-video-el" playsinline></video>
+            <div class="video-controls-bar">
+              <button id="btn-vid-play" class="primary-btn small">▶ 再生</button>
+              <span id="vid-time" class="vid-time">00:00 / 00:00</span>
+              <input id="vid-seek" type="range" min="0" max="1000" value="0" class="vid-seek" />
+              <button id="btn-vid-mute" class="icon-btn" title="ミュート切替">🔊</button>
+              <input id="vid-volume" type="range" min="0" max="1" step="0.05" value="1" class="vid-volume" title="音量" />
+              <label class="loop-toggle">
+                <input id="chk-vid-loop" type="checkbox" />
+                ループ
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Webサイト表示 -->
+        <div id="stage-web" class="stage-layer">
+          <div class="web-toolbar">
+            <button id="btn-web-back" class="icon-btn" title="戻る">◀</button>
+            <button id="btn-web-forward" class="icon-btn" title="進む">▶</button>
+            <button id="btn-web-reload" class="icon-btn" title="再読み込み">↻</button>
+            <input id="web-url-input" type="text" class="web-url-input" placeholder="https://example.com" />
+            <button id="btn-web-go" class="small-btn">移動</button>
+            <span class="web-sync-hint" title="聴衆画面のWeb表示とURL・スクロールを自動同期します">同期中</span>
+          </div>
+          <div class="webview-wrap">
+            <webview id="presenter-webview" class="stage-webview" allowpopups></webview>
+            <!-- Web上でレーザーポインターを使う時のみ有効化する透明キャプチャ層 -->
+            <div id="web-laser-catcher" class="web-laser-catcher"></div>
+          </div>
+        </div>
+
+        <!-- 4. 別アプリウィンドウ共有表示 -->
+        <div id="stage-window" class="stage-layer">
+          <div class="window-toolbar">
+            <span class="window-live-badge">● LIVE キャプチャ中</span>
+            <span id="window-capture-title" class="file-name"></span>
+            <button id="btn-window-reconnect" class="small-btn" title="映像を再取得">再接続</button>
+          </div>
+          <div class="window-stage-inner">
+            <video id="presenter-window-video" class="stage-video-el" autoplay muted playsinline></video>
+            <div id="window-capture-error" class="empty-state hidden">
+              <div class="empty-icon">🖥️</div>
+              <h3>アプリ画面の映像を取得できませんでした</h3>
+              <p id="window-capture-error-msg">対象ウィンドウが閉じられたか、macOSの「画面収録」権限が必要です。</p>
+              <div class="empty-actions">
+                <button id="btn-window-retry" class="primary-btn">再接続</button>
+                <button id="btn-open-screen-settings-inline" class="tool-btn">画面収録の設定を開く</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 暗転中インジケーター（発表者画面ではうっすら透過させて操作継続可能） -->
+        <div id="presenter-blackout-banner" class="blackout-banner hidden">
+          <span>聴衆画面は現在暗転（ブラックアウト）中です</span>
+          <button id="btn-blackout-off" class="small-btn">解除 (B)</button>
+        </div>
+
+        <!-- レーザーポインター描画キャンバス（常に最前面、pointer-events: none） -->
+        <canvas id="presenter-laser-canvas" class="laser-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- リサイズスプリッター -->
+    <div id="pane-splitter" class="splitter" title="ドラッグして左右の幅を調整"></div>
+
+    <!-- 右ペイン：発表者専用資料（聴衆には非表示） -->
+    <section id="pane-presenter" class="pane pane-presenter">
+      <div class="pane-header">
+        <div class="pane-title-group">
+          <span class="mode-badge notes">発表者用資料（非公開）</span>
+          <span id="presenter-doc-name" class="file-name">未選択</span>
+        </div>
+        <div class="pane-controls">
+          <label class="sync-scroll-toggle" title="聴衆資料のスクロールに合わせて発表者用資料も自動スクロールします">
+            <input id="chk-sync-notes" type="checkbox" />
+            連動スクロール
+          </label>
+          <button id="btn-open-presenter-pdf" class="small-btn">PDFを開く</button>
+          <div class="pdf-nav">
+            <button id="btn-pres-prev" class="icon-btn" title="前のページ">▲</button>
+            <span id="pres-page-info" class="page-info">0 / 0</span>
+            <button id="btn-pres-next" class="icon-btn" title="次のページ">▼</button>
+            <span class="divider"></span>
+            <button id="btn-pres-fit-page" class="fit-btn" title="1ページ全体が画面に収まるように自動調整">全体</button>
+            <button id="btn-pres-zoom-out" class="icon-btn" title="縮小 (最小20%)">−</button>
+            <span id="pres-zoom-info" class="zoom-info" title="クリックで100%にリセット">100%</span>
+            <button id="btn-pres-zoom-in" class="icon-btn" title="拡大 (最大300%)">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="presenter-notes-stage" class="stage-container">
+        <div id="presenter-pdf-scroll" class="pdf-scroll-container"></div>
+        <div id="presenter-empty" class="empty-state">
+          <div class="empty-icon">📝</div>
+          <h3>発表者専用PDF（台本・メモ）を読み込む</h3>
+          <p>この画面は聴衆には表示されません。PDFをドラッグ＆ドロップするか選択してください</p>
+          <div class="empty-actions">
+            <button id="btn-empty-open-presenter" class="tool-btn">発表者用PDFを選択</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 下部ドック：資料 / 動画 / Webサイト 切替キュー -->
+  <footer class="media-dock">
+    <div class="dock-label">表示切替キュー</div>
+    <div id="media-list" class="media-list">
+      <!-- 常に先頭に「発表資料」カードを表示 -->
+      <button id="card-doc" class="media-card active" data-type="doc">
+        <span class="card-icon">📄</span>
+        <span class="card-text">
+          <span class="card-title">発表資料 (PDF)</span>
+          <span id="card-doc-sub" class="card-sub">メイン資料</span>
+        </span>
+      </button>
+      <!-- 動的に追加される動画・Webカードがここに入る -->
+    </div>
+    <div class="dock-actions">
+      <button id="btn-add-pdf" class="small-btn" title="補足・別セクションのPDFをキューに追加">＋ PDF</button>
+      <button id="btn-add-video" class="small-btn" title="動画ファイルをキューに追加">＋ 動画</button>
+      <button id="btn-add-web" class="small-btn" title="Webサイトをキューに追加">＋ Web</button>
+      <button id="btn-add-window" class="small-btn" title="別のアプリウィンドウをキューに追加">＋ アプリ画面</button>
+    </div>
+  </footer>
+
+  <!-- Webサイト追加モーダル -->
+  <div id="modal-add-web" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Webサイトをキューに追加</h3>
+      <div class="form-group">
+        <label for="input-web-title">表示名（任意）</label>
+        <input id="input-web-title" type="text" placeholder="例: デモサイト / 参考ページ" />
+      </div>
+      <div class="form-group">
+        <label for="input-web-url">URL</label>
+        <input id="input-web-url" type="url" placeholder="https://..." />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" class="tool-btn">キャンセル</button>
+        <button id="btn-modal-confirm" class="primary-btn">追加して表示</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 別アプリウィンドウ選択モーダル -->
+  <div id="modal-add-window" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header-row">
+        <h3>共有するアプリウィンドウを選択</h3>
+        <div class="modal-header-actions">
+          <button id="btn-refresh-windows" class="small-btn">↻ 一覧を更新</button>
+          <button id="btn-open-screen-settings" class="small-btn" title="macOSの画面収録権限を設定">権限設定</button>
+        </div>
+      </div>
+      <p class="modal-hint">クリックすると表示切替キューに追加され、聴衆画面へリアルタイムに映し出されます。</p>
+      <div id="window-source-grid" class="window-source-grid"></div>
+      <div class="modal-actions">
+        <button id="btn-window-modal-cancel" class="tool-btn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="presenter.js"></script>
+</body>
+</html>
